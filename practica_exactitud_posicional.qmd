@@ -1,0 +1,280 @@
+---
+title: "Evaluación de exactitud posicional de levantamientos GNSS"
+subtitle: "Taller Práctico - Análisis de Error Espacial - Exactitud Posicional"
+author: "Pedro Joaquin Perilla Vargas"
+date: today
+lang: es
+bibliography: referencias.bib
+format:
+  html:
+    toc: true
+    number-sections: true
+    theme: cosmo
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+{{< pagebreak >}}
+# Introducción
+
+La exactitud posicional es un parámetro fundamental en la geomática, ya que determina la confiabilidad de los datos espaciales recolectados en campo para su posterior integración en Sistemas de Información Geográfica (SIG). La llegada de múltiples tecnologías de posicionamiento global (GNSS), que varían desde equipos GNSS de alta precisión hasta receptores integrados en dispositivos móviles, hace necesario establecer metodologías estandarizadas para cuantificar su desviación métrica respecto a una realidad de terreno (*ground truth*). 
+
+El presente documento detalla la metodología analítica para cuantificar el error posicional de diferentes receptores GNSS, referenciando los lineamientos del estándar NSSDA (National Standard for Spatial Data Accuracy). El flujo de trabajo, ejecutado íntegramente en el software **ArcGIS Pro**, se divide en dos fases de control geométrico: una evaluación de exactitud absoluta sobre un vértice estático y una evaluación de exactitud relativa sobre el trazado cinemático de un corredor vial.
+
+
+
+
+# Objetivos y Alcances
+
+**Objetivo General:**
+
+Evaluar y comparar la exactitud posicional horizontal de cuatro dispositivos de captura GNSS de diferentes precisiones, aplicando los parámetros estadísticos del estándar NSSDA.
+
+**Alcances Específicos:**
+
+* Cuantificar el error absoluto estático de los equipos evaluados respecto a un vértice oficial de la Red MAGNA-ECO de la Universidad Nacional de Colombia.
+* Determinar la desviación relativa (error cinemático) de los dispositivos de navegación y consumo masivo utilizando un levantamiento continuo como línea base topológica.
+* Sustentar técnicamente la degradación geométrica generada al transitar desde equipos de topografía GNSS hacia instrumentos de consumo masivo, empleando herramientas nativas de ArcGIS Pro.
+
+{{< pagebreak >}}
+# Registro Fotográfico y Evidencias de Campo
+
+A continuación, se documenta la configuración instrumental y la disposición de los equipos durante las fases de captura estática y cinemática en el área de estudio.
+
+::: {layout-ncol=2}
+![Ocupación del vértice GPS-001 DODF con equipo Trimble Catalyst DA2.](images/evidencia_estatica.jpg){#fig-evidencia1}
+
+![Captura cinemática del corredor vial.](images/evidencia_cinematica.jpg){#fig-evidencia2}
+:::
+
+{{< pagebreak >}}
+
+# Definición de los conjuntos de datos y equipos
+
+Para el análisis, se dispone de la información recolectada en terreno mediante cuatro configuraciones instrumentales distintas:
+
+1.  Receptor AllyNav R26 (operado inicialmente como base estática autónoma y posteriormente como rover cinemático, sujeto a postproceso).
+
+2.  Receptor Trimble Catalyst DA2 acoplado al software SW Maps.
+
+3.  Navegador de mano Garmin GPSMAP 64s.
+
+4.  Receptor GNSS integrado de un dispositivo móvil celular operando con la aplicación SW Maps.
+
+## Parámetros geodésicos y configuración de referencia
+
+El vértice geodésico de control estático corresponde al punto **"GPS-001 DODF"**. Los datos oficiales empleados como verdad terreno (*ground truth*) provienen de la **Red Geodésica de la Universidad Nacional de Colombia - Sede Bogotá** (créditos al Ing. Elkin Darío Cañón Buitrago) [@canon2026].
+
+Las coordenadas oficiales de referencia están definidas en el sistema MAGNA-SIRGAS (ITRF2014, época 2018.0, elipsoide GRS-80 según resolución 715 de 2018 del IGAC) [@igac2018] y actualizadas al sistema de proyección cartográfica **Origen Nacional CTM-12 (Según Resolución IGAC 471 de 2020)** [@igac2020]:
+
+* **Norte Nacional:** 2070324.774 m
+
+* **Este Nacional:** 4879552.489 m
+
+* **Altura Elipsoidal:** 2577.033 m
+
+Para la captura con el equipo Trimble Catalyst DA2, la aplicación Trimble Mobile Manager (TMM) operó bajo la siguiente configuración:
+
+* Fuente de corrección GNSS: Automática (Trimble RTX).
+
+* Salida de coordenadas (GNSS output): MAGNA-SIRGAS(2018).
+
+* Modelo de referencia vertical (Geoid): Colombia Geoid 2004.
+
+* Altura de instrumento: 2.00 metros (medición a la base del soporte de la antena).
+
+Para garantizar el rigor topológico, se trabajó exclusivamente con las coordenadas geográficas nativas generadas por las antenas. La transformación a coordenadas planas (CTM-12) se ejecuta analíticamente en el software de escritorio.
+
+## Ajuste y Postproceso del Receptor AllyNav (Traslación Base-Rover)
+
+Durante el levantamiento, el equipo base AllyNav inició la ocupación del vértice promediando una coordenada autónoma local. Tras realizar el postproceso del vértice GPS-001 DODF, se evidenció una discrepancia inicial. 
+
+Para garantizar la correcta topología de la trayectoria cinemática capturada por el rover, se calculó y aplicó un vector de traslación tridimensional (Deltas) a todos los puntos recolectados por el sistema AllyNav, trasladándolos a su posición verdadera (considerando los datos postprocesados del vértice GPS-001 DODF) en MAGNA-SIRGAS Origen Nacional (CTM-12):
+
+* **ΔNorte** = Norte Postprocesado (2070324.818 m) - Norte Autónomo (2070325.4248 m) = **-0.6068 m**
+
+* **ΔEste** = Este Postprocesado (4879552.513 m) - Este Autónomo (4879552.5331 m) = **-0.0201 m**
+
+* **ΔElevación** = Elev. Postprocesada (2576.915 m) - Elev. Autónoma (2575.7611 m) = **+1.1539 m**
+
+
+# Inventario de Datos Recolectados
+
+A continuación se presentan los registros procesados obtenidos en campo. Estos datos constituyen el insumo base para el análisis en ArcGIS Pro.
+
+::: {.callout-note}
+## Repositorio de Datos
+Los conjuntos de datos tabulares en su totalidad, correspondientes a las capturas crudas y ajustadas de todos los equipos evaluados, se encuentran adjuntos y disponibles en la carpeta `data/` del presente repositorio para garantizar la reproducibilidad técnica del ejercicio, en las siguientes tablas solo se muestran como ejemplo algunos de los registros analizados.
+:::
+
+
+## Datos Vértice Oficial y Base AllyNav Ajustada (CTM-12)
+
+| ID Punto | Norte Ajustado (m) | Este Ajustado (m) | Elevación Ajustada (m) |
+| :--- | :--- | :--- | :--- |
+| **GPS-001 DODF** | 2070324.7740 | 4879552.4890 | 2577.0330 |
+| **02** | 2070324.8986 | 4879552.1952 | 2577.3436 |
+| **...** | ... | ... | ... |
+
+## Datos Trimble Catalyst DA2 (WGS 84 / Z)
+
+| Geometría | Longitud (X) | Latitud (Y) | Elevación (Z) |
+| :--- | :--- | :--- | :--- |
+| GPS-001 DODF | -74.086334900 | 4.635642378 | 2575.974 |
+| Vía (Inicio) | -74.086313111 | 4.635631973 | 2576.828 |
+| ... | ... | ... | ... |
+
+## Datos Navegador Garmin GPSMAP 64s (WGS 84)
+
+| Descripción | Latitud | Longitud | Elevación (m) |
+| :--- | :--- | :--- | :--- |
+| GPS-001 DODF | 4.635662 | -74.086333 | 2496.947 |
+| Vía 1 | 4.635656 | -74.086320 | 2496.455 |
+| ... | ... | ... | ... |
+
+## Datos Celular - SW Maps (WGS 84)
+
+| Descripción | Latitud | Longitud | Elevación (m) | Precisión (m) |
+| :--- | :--- | :--- | :--- | :--- |
+| GPS-001 DODF | 4.635674 | -74.086324 | 2498.91 | 2.3 |
+| Vía 1 | 4.635663 | -74.086344 | 2495.33 | 2.8 |
+| ... | ... | ... | ... |
+
+{{< pagebreak >}}
+
+
+# Metodología de Evaluación Espacial (ArcGIS Pro)
+
+## Evaluación de exactitud absoluta (punto de control estático)
+
+El objetivo de esta fase es determinar la desviación métrica de las coordenadas capturadas en modo estático por los cuatro dispositivos frente al valor real o verdad terreno (*ground truth*). 
+
+### Procedimiento analítico
+
+1.  Importar los archivos CSV desde el directorio `data/` con las coordenadas oficiales y los puntos estáticos utilizando la función **Add Data > XY Table To Point** de ArcGIS Pro.
+
+2.  Proyectar los conjuntos de datos geográficos (WGS 84) hacia el sistema métrico Origen Nacional CTM-12 (EPSG: 9377) mediante la herramienta **Project**. 
+
+![Interfaz de la herramienta Project en ArcGIS Pro para la conversión de los levantamientos al sistema métrico CTM-12.](images/arcgis_project.png){#fig-arcgis-project fig-align="center" width="80%"}
+
+![Distribución espacial de las coordenadas del punto GPS-001 DODF capturadas por los diferentes métodos (Trimble, AllyNav, Garmin, SW Maps) frente a la posición del vértice oficial GPS-001 DODF proyectado en CTM-12.](images/puntos_estaticos_comparacion.png){#fig-puntos-estaticos fig-align="center" width="80%"}
+
+3.  Utilizar la herramienta de proximidad **Near** para calcular el vector de desplazamiento lineal (distancia radial) entre la coordenada observada por cada equipo y la coordenada oficial del vértice GPS-001 DODF.
+
+![Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Trible Catalyst DA2 frente a la coordenada oficial.](images/arcgis_near_absoluta_trimble.png){#fig-arcgis-near-abs fig-align="center" width="80%"}
+
+![Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Allynav frente a la coordenada oficial.](images/arcgis_near_absoluta_allynav.png){#fig-arcgis-near-abs fig-align="center" width="80%"}
+
+![Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Garmin GPSMAP 64s frente a la coordenada oficial.](images/arcgis_near_absoluta_garmin.png){#fig-arcgis-near-abs fig-align="center" width="80%"}
+
+![Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta de SW Maps frente a la coordenada oficial.](images/arcgis_near_absoluta_swmaps.png){#fig-arcgis-near-abs fig-align="center" width="80%"}
+
+4.  Exportar la tabla de atributos resultante a Excel mediante la herramienta **Table To Excel** para el análisis estadístico del campo `NEAR_DIST`.
+
+{{< pagebreak >}}
+
+## Evaluación de exactitud relativa (levantamiento cinemático de vía)
+
+En la captura de trayectorias en movimiento, la superposición exacta de vértices entre diferentes equipos es improbable. Para solucionar esta divergencia espacial, se estructura una geometría de control continua.
+
+Dado el rigor topológico del receptor Trimble Catalyst DA2, la nube de puntos registrada por este equipo se establece como la geometría de referencia (línea base) para evaluar los demás dispositivos.
+
+### Procedimiento de control geométrico
+1.  Importar y proyectar a CTM-12 los archivos CSV correspondientes a los levantamientos cinemáticos del borde de la vía.
+
+2.  Ejecutar la herramienta **Points To Line** en ArcGIS Pro utilizando exclusivamente los vértices proyectados del equipo Trimble, generando una polilínea continua.
+
+![Generación de la polilínea topológica de referencia (Línea Base Trimble) mediante la herramienta Points To Line.](images/arcgis_points_to_line.png){#fig-arcgis-line fig-align="center" width="80%"}
+
+
+3.  Emplear nuevamente la herramienta **Near** para calcular la distancia perpendicular más corta desde cada vértice capturado por los equipos en evaluación (AllyNav rover ajustado, Garmin, celular) hacia la polilínea de referencia (Trimble).
+
+![Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Allynav) frente a la línea base.](images/arcgis_near_relativa_allynav.png){#fig-arcgis-near-rel fig-align="center" width="80%"}
+
+![Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Garmin 64s) frente a la línea base.](images/arcgis_near_relativa_garmin.png){#fig-arcgis-near-rel fig-align="center" width="80%"}
+
+![Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Celular - SW Maps) frente a la línea base.](images/arcgis_near_relativa_swmaps.png){#fig-arcgis-near-rel fig-align="center" width="80%"}
+
+4.  Exportar las tablas generadas a una hoja de cálculo para consolidar los valores de desplazamiento ortogonal (`NEAR_DIST`).
+
+{{< pagebreak >}}
+
+# Cálculo de error y reporte estadístico (estándar NSSDA)
+
+Esta sección se basa en los lineamientos establecidos en el estándar NSSDA [@fgdc1998]. El estándar requiere consolidar los desplazamientos calculados en ArcGIS Pro ($d_i$) para derivar el Error Cuadrático Medio (RMSE) mediante la siguiente expresión matemática:
+
+$$RMSE = \sqrt{\frac{\sum_{i=1}^{n} d_i^2}{n}}$$
+
+Donde $d_i$ representa la distancia métrica obtenida (campo `NEAR_DIST`), y $n$ corresponde al tamaño de la muestra de puntos evaluados.
+
+
+## Estimación de la exactitud horizontal
+
+A partir del valor RMSE, se debe estimar la exactitud horizontal al nivel de confianza del 95% ($Accuracy_r$). El estándar NSSDA define la siguiente relación matemática:
+
+$$Accuracy_r = 1.7308 \times RMSE$$
+
+## Resultados de Exactitud Absoluta (Vértice GPS-001 DODF)
+
+Dado que la evaluación estática se fundamenta en la observación de un único vértice de control ($n=1$), el desplazamiento radial ($d_i$) obtenido mediante la herramienta de proximidad corresponde analíticamente al Error Cuadrático Medio (RMSE) para cada equipo. 
+
+A partir de este valor, se aplicó la constante del estándar NSSDA (1.7308) para estimar la exactitud posicional horizontal al 95% de confianza. Los resultados consolidados se presentan en la @tbl-error-absoluto.
+
+| Equipo Evaluado | Desplazamiento Radial ($d_i$) [m] | RMSE [m] | Exactitud NSSDA 95% ($Accuracy_r$) [m] |
+| :--- | :---: | :---: | :---: |
+| **AllyNav R26 (Ajustado)** | 0.050 | 0.050 | **0.087** |
+| **Trimble Catalyst DA2** | 1.121 | 1.121 | **1.940** |
+| **Garmin GPSMAP 64s** | 3.173 | 3.173 | **5.492** |
+| **Celular (SW Maps)** | 4.535 | 4.535 | **7.850** |
+: Cuantificación del error absoluto estático frente al vértice oficial MAGNA-ECO CTM-12. {#tbl-error-absoluto}
+
+**Análisis de los resultados estáticos**
+
+Los cálculos evidencian la esperada degradación geométrica al transitar entre diferentes arquitecturas de receptores:
+
+* El **AllyNav R26**, tras aplicarse el vector de traslación base-rover (postproceso), alcanza una exactitud con un error radial de apenas ~5 centímetros, validando la metodología de ajuste implementada.
+
+* El **Trimble Catalyst DA2**, operando con corrección RTX autónoma (sin enlace a base RTK local), arroja un error cercano a 1.1 metros. Este valor es coherente con los límites teóricos del servicio de corrección satelital en entornos con posible obstrucción o tiempos cortos de convergencia.
+
+* Los equipos de navegación (**Garmin**) y consumo masivo (**Celular-SW Maps**) presentan errores radales superiores a los 3 y 4.5 metros respectivamente, lo cual es característico del posicionamiento de punto aislado (SPP) sin correcciones diferenciales.
+
+## Resultados de Exactitud Relativa (Trayectoria Cinemática)
+
+Para evaluar la desviación espacial de los levantamientos cinemáticos, se procesaron las distancias ortogonales ($d_i$) desde los vértices de cada equipo hacia la polilínea topológica de referencia (generada a partir del receptor Trimble Catalyst DA2). 
+
+Aplicando la formulación del estándar NSSDA, se calcularon los cuadrados de los desplazamientos, obteniendo el Error Cuadrático Medio (RMSE) y la exactitud horizontal estimada al 95% de confianza ($Accuracy_r = 1.7308 \times RMSE$). Los resultados consolidados se presentan en la @tbl-error-relativo.
+
+| Equipo Evaluado | Muestra ($n$) | Sumatoria $d_i^2$ | RMSE [m] | Exactitud NSSDA 95% ($Accuracy_r$) [m] |
+| :--- | :---: | :---: | :---: | :---: |
+| **Garmin GPSMAP 64s** | 22 | 117.53 | **2.311** | **4.000** |
+| **Celular (SW Maps)** | 22 | 162.44 | **2.717** | **4.703** |
+| **AllyNav R26 (Rover)** | 69 | 1806.70 | **5.117** | **8.856** |
+: Cuantificación del error cinemático relativo frente a la trayectoria base del equipo Trimble Catalyst DA2. {#tbl-error-relativo}
+
+**Análisis del desplazamiento cinemático:**
+
+* Los receptores de consumo masivo (**Garmin** y **Celular**) mostraron un comportamiento cinemático altamente congruente entre sí, con errores RMSE de 2.3 m y 2.7 m respectivamente. Esta métrica refleja la precisión autónoma estándar (Single Point Positioning - SPP) en movimiento, donde el filtro de Kalman de los dispositivos suaviza la trayectoria pero mantiene un desfase constante frente a la realidad métrica.
+
+* El caso del equipo **AllyNav R26** arroja un RMSE general de 5.117 m, el cual está matemáticamente sesgado por una diferencia en la extensión de la captura en campo. Un análisis detallado revela que el AllyNav registró vértices adicionales (puntos 17 al 23) extendiéndose hacia el norte de la vía, superando la longitud total de la línea base capturada por el Trimble. Consecuentemente, el algoritmo de proximidad midió la distancia desde estos puntos adicionales hasta el nodo final de la referencia, generando falsos errores de hasta 20.2 m (efecto de borde). Excluyendo este tramo no traslapado, las distancias ortogonales del AllyNav demuestran una precisión sub-métrica, coherente con su arquitectura.
+
+
+# Conclusiones Analíticas
+
+A partir de la experimentación en campo y el rigor métrico evaluado mediante herramientas SIG, se concluye lo siguiente:
+
+1. **Sobre la Exactitud Absoluta Estática:** El postproceso de vectores de traslación base-rover es mandatorio en levantamientos de alta precisión. Al aplicar el diferencial respecto a la Red MAGNA-ECO, el equipo AllyNav logró una exactitud radial absoluta de ~5 cm. Por su parte, la corrección RTX del Trimble Catalyst comprobó su eficacia operativa arrojando un error cercano a 1.1 m, superando ampliamente a los equipos de consumo (Garmin y Celular), los cuales presentaron derivas posicionales superiores a los 3 y 4.5 metros.
+
+2. **Sobre el Control Geométrico Relativo (Efectos de Borde):** La evaluación cinemática demostró que al comparar trayectorias asimétricas, el análisis espacial debe restringirse estrictamente al área de traslape efectivo. La discrepancia métrica observada en el AllyNav R26 no obedece a una pérdida de solución, sino a una mayor extensión longitudinal del levantamiento frente a la geometría de referencia (Trimble). Esto resalta la importancia de depurar topológicamente los conjuntos de datos en ArcGIS Pro antes de aplicar la estadística del estándar NSSDA, para evitar que los sobrantes de línea inflen artificialmente el RMSE.
+
+3. **Validación del Flujo de Trabajo en ArcGIS Pro:** La estructuración del análisis mediante herramientas nativas (*Project*, *Near* y *Points to Line*) garantizó la topología estricta requerida. Evitar el uso de coordenadas planas calculadas "al vuelo" por aplicaciones móviles y forzar la proyección CTM-12 desde el elipsoide WGS 84 minimizó la propagación de errores cartográficos durante la cuantificación del error posicional de los equipos SPP (Garmin y Celular - SW Maps).
+
+4. **Relevancia de la Exactitud Posicional en Aplicaciones Geomáticas:** La cuantificación del error posicional es esencial para determinar la idoneidad de los datos GNSS en aplicaciones específicas, como levantamientos topográficos, monitoreo ambiental o integración en SIG. La degradación geométrica observada al transitar desde equipos GNSS hacia dispositivos de consumo masivo subraya la necesidad de seleccionar tecnologías adecuadas según los requerimientos de precisión del proyecto.
+
+
+# Referencias Bibliográficas
+
+::: {#refs}
+:::

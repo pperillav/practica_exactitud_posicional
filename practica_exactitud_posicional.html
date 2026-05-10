@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.550">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Pedro Joaquin Perilla Vargas">
+
+<title>Evaluación de exactitud posicional de levantamientos GNSS</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="practica_exactitud_posicional_files/libs/clipboard/clipboard.min.js"></script>
+<script src="practica_exactitud_posicional_files/libs/quarto-html/quarto.js"></script>
+<script src="practica_exactitud_posicional_files/libs/quarto-html/popper.min.js"></script>
+<script src="practica_exactitud_posicional_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="practica_exactitud_posicional_files/libs/quarto-html/anchor.min.js"></script>
+<link href="practica_exactitud_posicional_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="practica_exactitud_posicional_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="practica_exactitud_posicional_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="practica_exactitud_posicional_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="practica_exactitud_posicional_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">1</span> Introducción</a></li>
+  <li><a href="#objetivos-y-alcances" id="toc-objetivos-y-alcances" class="nav-link" data-scroll-target="#objetivos-y-alcances"><span class="header-section-number">2</span> Objetivos y Alcances</a></li>
+  <li><a href="#registro-fotográfico-y-evidencias-de-campo" id="toc-registro-fotográfico-y-evidencias-de-campo" class="nav-link" data-scroll-target="#registro-fotográfico-y-evidencias-de-campo"><span class="header-section-number">3</span> Registro Fotográfico y Evidencias de Campo</a></li>
+  <li><a href="#definición-de-los-conjuntos-de-datos-y-equipos" id="toc-definición-de-los-conjuntos-de-datos-y-equipos" class="nav-link" data-scroll-target="#definición-de-los-conjuntos-de-datos-y-equipos"><span class="header-section-number">4</span> Definición de los conjuntos de datos y equipos</a>
+  <ul class="collapse">
+  <li><a href="#parámetros-geodésicos-y-configuración-de-referencia" id="toc-parámetros-geodésicos-y-configuración-de-referencia" class="nav-link" data-scroll-target="#parámetros-geodésicos-y-configuración-de-referencia"><span class="header-section-number">4.1</span> Parámetros geodésicos y configuración de referencia</a></li>
+  <li><a href="#ajuste-y-postproceso-del-receptor-allynav-traslación-base-rover" id="toc-ajuste-y-postproceso-del-receptor-allynav-traslación-base-rover" class="nav-link" data-scroll-target="#ajuste-y-postproceso-del-receptor-allynav-traslación-base-rover"><span class="header-section-number">4.2</span> Ajuste y Postproceso del Receptor AllyNav (Traslación Base-Rover)</a></li>
+  </ul></li>
+  <li><a href="#inventario-de-datos-recolectados" id="toc-inventario-de-datos-recolectados" class="nav-link" data-scroll-target="#inventario-de-datos-recolectados"><span class="header-section-number">5</span> Inventario de Datos Recolectados</a>
+  <ul class="collapse">
+  <li><a href="#datos-vértice-oficial-y-base-allynav-ajustada-ctm-12" id="toc-datos-vértice-oficial-y-base-allynav-ajustada-ctm-12" class="nav-link" data-scroll-target="#datos-vértice-oficial-y-base-allynav-ajustada-ctm-12"><span class="header-section-number">5.1</span> Datos Vértice Oficial y Base AllyNav Ajustada (CTM-12)</a></li>
+  <li><a href="#datos-trimble-catalyst-da2-wgs-84-z" id="toc-datos-trimble-catalyst-da2-wgs-84-z" class="nav-link" data-scroll-target="#datos-trimble-catalyst-da2-wgs-84-z"><span class="header-section-number">5.2</span> Datos Trimble Catalyst DA2 (WGS 84 / Z)</a></li>
+  <li><a href="#datos-navegador-garmin-gpsmap-64s-wgs-84" id="toc-datos-navegador-garmin-gpsmap-64s-wgs-84" class="nav-link" data-scroll-target="#datos-navegador-garmin-gpsmap-64s-wgs-84"><span class="header-section-number">5.3</span> Datos Navegador Garmin GPSMAP 64s (WGS 84)</a></li>
+  <li><a href="#datos-celular---sw-maps-wgs-84" id="toc-datos-celular---sw-maps-wgs-84" class="nav-link" data-scroll-target="#datos-celular---sw-maps-wgs-84"><span class="header-section-number">5.4</span> Datos Celular - SW Maps (WGS 84)</a></li>
+  </ul></li>
+  <li><a href="#metodología-de-evaluación-espacial-arcgis-pro" id="toc-metodología-de-evaluación-espacial-arcgis-pro" class="nav-link" data-scroll-target="#metodología-de-evaluación-espacial-arcgis-pro"><span class="header-section-number">6</span> Metodología de Evaluación Espacial (ArcGIS Pro)</a>
+  <ul class="collapse">
+  <li><a href="#evaluación-de-exactitud-absoluta-punto-de-control-estático" id="toc-evaluación-de-exactitud-absoluta-punto-de-control-estático" class="nav-link" data-scroll-target="#evaluación-de-exactitud-absoluta-punto-de-control-estático"><span class="header-section-number">6.1</span> Evaluación de exactitud absoluta (punto de control estático)</a>
+  <ul class="collapse">
+  <li><a href="#procedimiento-analítico" id="toc-procedimiento-analítico" class="nav-link" data-scroll-target="#procedimiento-analítico"><span class="header-section-number">6.1.1</span> Procedimiento analítico</a></li>
+  </ul></li>
+  <li><a href="#evaluación-de-exactitud-relativa-levantamiento-cinemático-de-vía" id="toc-evaluación-de-exactitud-relativa-levantamiento-cinemático-de-vía" class="nav-link" data-scroll-target="#evaluación-de-exactitud-relativa-levantamiento-cinemático-de-vía"><span class="header-section-number">6.2</span> Evaluación de exactitud relativa (levantamiento cinemático de vía)</a>
+  <ul class="collapse">
+  <li><a href="#procedimiento-de-control-geométrico" id="toc-procedimiento-de-control-geométrico" class="nav-link" data-scroll-target="#procedimiento-de-control-geométrico"><span class="header-section-number">6.2.1</span> Procedimiento de control geométrico</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#cálculo-de-error-y-reporte-estadístico-estándar-nssda" id="toc-cálculo-de-error-y-reporte-estadístico-estándar-nssda" class="nav-link" data-scroll-target="#cálculo-de-error-y-reporte-estadístico-estándar-nssda"><span class="header-section-number">7</span> Cálculo de error y reporte estadístico (estándar NSSDA)</a>
+  <ul class="collapse">
+  <li><a href="#estimación-de-la-exactitud-horizontal" id="toc-estimación-de-la-exactitud-horizontal" class="nav-link" data-scroll-target="#estimación-de-la-exactitud-horizontal"><span class="header-section-number">7.1</span> Estimación de la exactitud horizontal</a></li>
+  <li><a href="#resultados-de-exactitud-absoluta-vértice-gps-001-dodf" id="toc-resultados-de-exactitud-absoluta-vértice-gps-001-dodf" class="nav-link" data-scroll-target="#resultados-de-exactitud-absoluta-vértice-gps-001-dodf"><span class="header-section-number">7.2</span> Resultados de Exactitud Absoluta (Vértice GPS-001 DODF)</a></li>
+  <li><a href="#resultados-de-exactitud-relativa-trayectoria-cinemática" id="toc-resultados-de-exactitud-relativa-trayectoria-cinemática" class="nav-link" data-scroll-target="#resultados-de-exactitud-relativa-trayectoria-cinemática"><span class="header-section-number">7.3</span> Resultados de Exactitud Relativa (Trayectoria Cinemática)</a></li>
+  </ul></li>
+  <li><a href="#conclusiones-analíticas" id="toc-conclusiones-analíticas" class="nav-link" data-scroll-target="#conclusiones-analíticas"><span class="header-section-number">8</span> Conclusiones Analíticas</a></li>
+  <li><a href="#referencias-bibliográficas" id="toc-referencias-bibliográficas" class="nav-link" data-scroll-target="#referencias-bibliográficas"><span class="header-section-number">9</span> Referencias Bibliográficas</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Otros formatos</h2><ul><li><a href="practica_exactitud_posicional.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Evaluación de exactitud posicional de levantamientos GNSS</h1>
+<p class="subtitle lead">Taller Práctico - Análisis de Error Espacial - Exactitud Posicional</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor/a</div>
+    <div class="quarto-title-meta-contents">
+             <p>Pedro Joaquin Perilla Vargas </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Fecha de publicación</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">10 de mayo de 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="page-break-after: always;"></div>
+<section id="introducción" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introducción</h1>
+<p>La exactitud posicional es un parámetro fundamental en la geomática, ya que determina la confiabilidad de los datos espaciales recolectados en campo para su posterior integración en Sistemas de Información Geográfica (SIG). La llegada de múltiples tecnologías de posicionamiento global (GNSS), que varían desde equipos GNSS de alta precisión hasta receptores integrados en dispositivos móviles, hace necesario establecer metodologías estandarizadas para cuantificar su desviación métrica respecto a una realidad de terreno (<em>ground truth</em>).</p>
+<p>El presente documento detalla la metodología analítica para cuantificar el error posicional de diferentes receptores GNSS, referenciando los lineamientos del estándar NSSDA (National Standard for Spatial Data Accuracy). El flujo de trabajo, ejecutado íntegramente en el software <strong>ArcGIS Pro</strong>, se divide en dos fases de control geométrico: una evaluación de exactitud absoluta sobre un vértice estático y una evaluación de exactitud relativa sobre el trazado cinemático de un corredor vial.</p>
+</section>
+<section id="objetivos-y-alcances" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Objetivos y Alcances</h1>
+<p><strong>Objetivo General:</strong></p>
+<p>Evaluar y comparar la exactitud posicional horizontal de cuatro dispositivos de captura GNSS de diferentes precisiones, aplicando los parámetros estadísticos del estándar NSSDA.</p>
+<p><strong>Alcances Específicos:</strong></p>
+<ul>
+<li>Cuantificar el error absoluto estático de los equipos evaluados respecto a un vértice oficial de la Red MAGNA-ECO de la Universidad Nacional de Colombia.</li>
+<li>Determinar la desviación relativa (error cinemático) de los dispositivos de navegación y consumo masivo utilizando un levantamiento continuo como línea base topológica.</li>
+<li>Sustentar técnicamente la degradación geométrica generada al transitar desde equipos de topografía GNSS hacia instrumentos de consumo masivo, empleando herramientas nativas de ArcGIS Pro.</li>
+</ul>
+<div style="page-break-after: always;"></div>
+</section>
+<section id="registro-fotográfico-y-evidencias-de-campo" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Registro Fotográfico y Evidencias de Campo</h1>
+<p>A continuación, se documenta la configuración instrumental y la disposición de los equipos durante las fases de captura estática y cinemática en el área de estudio.</p>
+<div>
+
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-evidencia1" class="quarto-figure quarto-figure-center quarto-float anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-evidencia1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/evidencia_estatica.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evidencia1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Ocupación del vértice GPS-001 DODF con equipo Trimble Catalyst DA2.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-evidencia2" class="quarto-figure quarto-figure-center quarto-float anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-evidencia2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/evidencia_cinematica.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evidencia2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: Captura cinemática del corredor vial.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div style="page-break-after: always;"></div>
+</section>
+<section id="definición-de-los-conjuntos-de-datos-y-equipos" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Definición de los conjuntos de datos y equipos</h1>
+<p>Para el análisis, se dispone de la información recolectada en terreno mediante cuatro configuraciones instrumentales distintas:</p>
+<ol type="1">
+<li><p>Receptor AllyNav R26 (operado inicialmente como base estática autónoma y posteriormente como rover cinemático, sujeto a postproceso).</p></li>
+<li><p>Receptor Trimble Catalyst DA2 acoplado al software SW Maps.</p></li>
+<li><p>Navegador de mano Garmin GPSMAP 64s.</p></li>
+<li><p>Receptor GNSS integrado de un dispositivo móvil celular operando con la aplicación SW Maps.</p></li>
+</ol>
+<section id="parámetros-geodésicos-y-configuración-de-referencia" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="parámetros-geodésicos-y-configuración-de-referencia"><span class="header-section-number">4.1</span> Parámetros geodésicos y configuración de referencia</h2>
+<p>El vértice geodésico de control estático corresponde al punto <strong>“GPS-001 DODF”</strong>. Los datos oficiales empleados como verdad terreno (<em>ground truth</em>) provienen de la <strong>Red Geodésica de la Universidad Nacional de Colombia - Sede Bogotá</strong> (créditos al Ing. Elkin Darío Cañón Buitrago) <span class="citation" data-cites="canon2026">(<a href="#ref-canon2026" role="doc-biblioref">Cañón 2026</a>)</span>.</p>
+<p>Las coordenadas oficiales de referencia están definidas en el sistema MAGNA-SIRGAS (ITRF2014, época 2018.0, elipsoide GRS-80 según resolución 715 de 2018 del IGAC) <span class="citation" data-cites="igac2018">(<a href="#ref-igac2018" role="doc-biblioref">Instituto Geográfico Agustín Codazzi 2018</a>)</span> y actualizadas al sistema de proyección cartográfica <strong>Origen Nacional CTM-12 (Según Resolución IGAC 471 de 2020)</strong> <span class="citation" data-cites="igac2020">(<a href="#ref-igac2020" role="doc-biblioref">Instituto Geográfico Agustín Codazzi 2020</a>)</span>:</p>
+<ul>
+<li><p><strong>Norte Nacional:</strong> 2070324.774 m</p></li>
+<li><p><strong>Este Nacional:</strong> 4879552.489 m</p></li>
+<li><p><strong>Altura Elipsoidal:</strong> 2577.033 m</p></li>
+</ul>
+<p>Para la captura con el equipo Trimble Catalyst DA2, la aplicación Trimble Mobile Manager (TMM) operó bajo la siguiente configuración:</p>
+<ul>
+<li><p>Fuente de corrección GNSS: Automática (Trimble RTX).</p></li>
+<li><p>Salida de coordenadas (GNSS output): MAGNA-SIRGAS(2018).</p></li>
+<li><p>Modelo de referencia vertical (Geoid): Colombia Geoid 2004.</p></li>
+<li><p>Altura de instrumento: 2.00 metros (medición a la base del soporte de la antena).</p></li>
+</ul>
+<p>Para garantizar el rigor topológico, se trabajó exclusivamente con las coordenadas geográficas nativas generadas por las antenas. La transformación a coordenadas planas (CTM-12) se ejecuta analíticamente en el software de escritorio.</p>
+</section>
+<section id="ajuste-y-postproceso-del-receptor-allynav-traslación-base-rover" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="ajuste-y-postproceso-del-receptor-allynav-traslación-base-rover"><span class="header-section-number">4.2</span> Ajuste y Postproceso del Receptor AllyNav (Traslación Base-Rover)</h2>
+<p>Durante el levantamiento, el equipo base AllyNav inició la ocupación del vértice promediando una coordenada autónoma local. Tras realizar el postproceso del vértice GPS-001 DODF, se evidenció una discrepancia inicial.</p>
+<p>Para garantizar la correcta topología de la trayectoria cinemática capturada por el rover, se calculó y aplicó un vector de traslación tridimensional (Deltas) a todos los puntos recolectados por el sistema AllyNav, trasladándolos a su posición verdadera (considerando los datos postprocesados del vértice GPS-001 DODF) en MAGNA-SIRGAS Origen Nacional (CTM-12):</p>
+<ul>
+<li><p><strong>ΔNorte</strong> = Norte Postprocesado (2070324.818 m) - Norte Autónomo (2070325.4248 m) = <strong>-0.6068 m</strong></p></li>
+<li><p><strong>ΔEste</strong> = Este Postprocesado (4879552.513 m) - Este Autónomo (4879552.5331 m) = <strong>-0.0201 m</strong></p></li>
+<li><p><strong>ΔElevación</strong> = Elev. Postprocesada (2576.915 m) - Elev. Autónoma (2575.7611 m) = <strong>+1.1539 m</strong></p></li>
+</ul>
+</section>
+</section>
+<section id="inventario-de-datos-recolectados" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Inventario de Datos Recolectados</h1>
+<p>A continuación se presentan los registros procesados obtenidos en campo. Estos datos constituyen el insumo base para el análisis en ArcGIS Pro.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Repositorio de Datos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Los conjuntos de datos tabulares en su totalidad, correspondientes a las capturas crudas y ajustadas de todos los equipos evaluados, se encuentran adjuntos y disponibles en la carpeta <code>data/</code> del presente repositorio para garantizar la reproducibilidad técnica del ejercicio, en las siguientes tablas solo se muestran como ejemplo algunos de los registros analizados.</p>
+</div>
+</div>
+<section id="datos-vértice-oficial-y-base-allynav-ajustada-ctm-12" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="datos-vértice-oficial-y-base-allynav-ajustada-ctm-12"><span class="header-section-number">5.1</span> Datos Vértice Oficial y Base AllyNav Ajustada (CTM-12)</h2>
+<table class="table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ID Punto</th>
+<th style="text-align: left;">Norte Ajustado (m)</th>
+<th style="text-align: left;">Este Ajustado (m)</th>
+<th style="text-align: left;">Elevación Ajustada (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>GPS-001 DODF</strong></td>
+<td style="text-align: left;">2070324.7740</td>
+<td style="text-align: left;">4879552.4890</td>
+<td style="text-align: left;">2577.0330</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>02</strong></td>
+<td style="text-align: left;">2070324.8986</td>
+<td style="text-align: left;">4879552.1952</td>
+<td style="text-align: left;">2577.3436</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>…</strong></td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="datos-trimble-catalyst-da2-wgs-84-z" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="datos-trimble-catalyst-da2-wgs-84-z"><span class="header-section-number">5.2</span> Datos Trimble Catalyst DA2 (WGS 84 / Z)</h2>
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Geometría</th>
+<th style="text-align: left;">Longitud (X)</th>
+<th style="text-align: left;">Latitud (Y)</th>
+<th style="text-align: left;">Elevación (Z)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GPS-001 DODF</td>
+<td style="text-align: left;">-74.086334900</td>
+<td style="text-align: left;">4.635642378</td>
+<td style="text-align: left;">2575.974</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vía (Inicio)</td>
+<td style="text-align: left;">-74.086313111</td>
+<td style="text-align: left;">4.635631973</td>
+<td style="text-align: left;">2576.828</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="datos-navegador-garmin-gpsmap-64s-wgs-84" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="datos-navegador-garmin-gpsmap-64s-wgs-84"><span class="header-section-number">5.3</span> Datos Navegador Garmin GPSMAP 64s (WGS 84)</h2>
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Descripción</th>
+<th style="text-align: left;">Latitud</th>
+<th style="text-align: left;">Longitud</th>
+<th style="text-align: left;">Elevación (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GPS-001 DODF</td>
+<td style="text-align: left;">4.635662</td>
+<td style="text-align: left;">-74.086333</td>
+<td style="text-align: left;">2496.947</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vía 1</td>
+<td style="text-align: left;">4.635656</td>
+<td style="text-align: left;">-74.086320</td>
+<td style="text-align: left;">2496.455</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="datos-celular---sw-maps-wgs-84" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="datos-celular---sw-maps-wgs-84"><span class="header-section-number">5.4</span> Datos Celular - SW Maps (WGS 84)</h2>
+<table class="table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Descripción</th>
+<th style="text-align: left;">Latitud</th>
+<th style="text-align: left;">Longitud</th>
+<th style="text-align: left;">Elevación (m)</th>
+<th style="text-align: left;">Precisión (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GPS-001 DODF</td>
+<td style="text-align: left;">4.635674</td>
+<td style="text-align: left;">-74.086324</td>
+<td style="text-align: left;">2498.91</td>
+<td style="text-align: left;">2.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vía 1</td>
+<td style="text-align: left;">4.635663</td>
+<td style="text-align: left;">-74.086344</td>
+<td style="text-align: left;">2495.33</td>
+<td style="text-align: left;">2.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+<section id="metodología-de-evaluación-espacial-arcgis-pro" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Metodología de Evaluación Espacial (ArcGIS Pro)</h1>
+<section id="evaluación-de-exactitud-absoluta-punto-de-control-estático" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="evaluación-de-exactitud-absoluta-punto-de-control-estático"><span class="header-section-number">6.1</span> Evaluación de exactitud absoluta (punto de control estático)</h2>
+<p>El objetivo de esta fase es determinar la desviación métrica de las coordenadas capturadas en modo estático por los cuatro dispositivos frente al valor real o verdad terreno (<em>ground truth</em>).</p>
+<section id="procedimiento-analítico" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="procedimiento-analítico"><span class="header-section-number">6.1.1</span> Procedimiento analítico</h3>
+<ol type="1">
+<li><p>Importar los archivos CSV desde el directorio <code>data/</code> con las coordenadas oficiales y los puntos estáticos utilizando la función <strong>Add Data &gt; XY Table To Point</strong> de ArcGIS Pro.</p></li>
+<li><p>Proyectar los conjuntos de datos geográficos (WGS 84) hacia el sistema métrico Origen Nacional CTM-12 (EPSG: 9377) mediante la herramienta <strong>Project</strong>.</p></li>
+</ol>
+<div id="fig-arcgis-project" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-project-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_project.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-project-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: Interfaz de la herramienta Project en ArcGIS Pro para la conversión de los levantamientos al sistema métrico CTM-12.
+</figcaption>
+</figure>
+</div>
+<div id="fig-puntos-estaticos" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-puntos-estaticos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/puntos_estaticos_comparacion.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puntos-estaticos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;4: Distribución espacial de las coordenadas del punto GPS-001 DODF capturadas por los diferentes métodos (Trimble, AllyNav, Garmin, SW Maps) frente a la posición del vértice oficial GPS-001 DODF proyectado en CTM-12.
+</figcaption>
+</figure>
+</div>
+<ol start="3" type="1">
+<li>Utilizar la herramienta de proximidad <strong>Near</strong> para calcular el vector de desplazamiento lineal (distancia radial) entre la coordenada observada por cada equipo y la coordenada oficial del vértice GPS-001 DODF.</li>
+</ol>
+<div id="fig-arcgis-near-abs" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_absoluta_trimble.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;5: Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Trible Catalyst DA2 frente a la coordenada oficial.
+</figcaption>
+</figure>
+</div>
+<div id="fig-arcgis-near-abs" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_absoluta_allynav.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;6: Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Allynav frente a la coordenada oficial.
+</figcaption>
+</figure>
+</div>
+<div id="fig-arcgis-near-abs" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_absoluta_garmin.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7: Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta del Garmin GPSMAP 64s frente a la coordenada oficial.
+</figcaption>
+</figure>
+</div>
+<div id="fig-arcgis-near-abs" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_absoluta_swmaps.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-abs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;8: Configuración y resultados de la herramienta Near para el cálculo de la exactitud absoluta de SW Maps frente a la coordenada oficial.
+</figcaption>
+</figure>
+</div>
+<ol start="4" type="1">
+<li>Exportar la tabla de atributos resultante a Excel mediante la herramienta <strong>Table To Excel</strong> para el análisis estadístico del campo <code>NEAR_DIST</code>.</li>
+</ol>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+<section id="evaluación-de-exactitud-relativa-levantamiento-cinemático-de-vía" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="evaluación-de-exactitud-relativa-levantamiento-cinemático-de-vía"><span class="header-section-number">6.2</span> Evaluación de exactitud relativa (levantamiento cinemático de vía)</h2>
+<p>En la captura de trayectorias en movimiento, la superposición exacta de vértices entre diferentes equipos es improbable. Para solucionar esta divergencia espacial, se estructura una geometría de control continua.</p>
+<p>Dado el rigor topológico del receptor Trimble Catalyst DA2, la nube de puntos registrada por este equipo se establece como la geometría de referencia (línea base) para evaluar los demás dispositivos.</p>
+<section id="procedimiento-de-control-geométrico" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="procedimiento-de-control-geométrico"><span class="header-section-number">6.2.1</span> Procedimiento de control geométrico</h3>
+<ol type="1">
+<li><p>Importar y proyectar a CTM-12 los archivos CSV correspondientes a los levantamientos cinemáticos del borde de la vía.</p></li>
+<li><p>Ejecutar la herramienta <strong>Points To Line</strong> en ArcGIS Pro utilizando exclusivamente los vértices proyectados del equipo Trimble, generando una polilínea continua.</p></li>
+</ol>
+<div id="fig-arcgis-line" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-line-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_points_to_line.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-line-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;9: Generación de la polilínea topológica de referencia (Línea Base Trimble) mediante la herramienta Points To Line.
+</figcaption>
+</figure>
+</div>
+<ol start="3" type="1">
+<li>Emplear nuevamente la herramienta <strong>Near</strong> para calcular la distancia perpendicular más corta desde cada vértice capturado por los equipos en evaluación (AllyNav rover ajustado, Garmin, celular) hacia la polilínea de referencia (Trimble).</li>
+</ol>
+<div id="fig-arcgis-near-rel" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_relativa_allynav.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;10: Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Allynav) frente a la línea base.
+</figcaption>
+</figure>
+</div>
+<div id="fig-arcgis-near-rel" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_relativa_garmin.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;11: Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Garmin 64s) frente a la línea base.
+</figcaption>
+</figure>
+</div>
+<div id="fig-arcgis-near-rel" class="quarto-figure quarto-figure-center quarto-float anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/arcgis_near_relativa_swmaps.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arcgis-near-rel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;12: Cálculos de distancias ortogonales de los vértices cinemáticos de los equipos evaluados (Celular - SW Maps) frente a la línea base.
+</figcaption>
+</figure>
+</div>
+<ol start="4" type="1">
+<li>Exportar las tablas generadas a una hoja de cálculo para consolidar los valores de desplazamiento ortogonal (<code>NEAR_DIST</code>).</li>
+</ol>
+<div style="page-break-after: always;"></div>
+</section>
+</section>
+</section>
+<section id="cálculo-de-error-y-reporte-estadístico-estándar-nssda" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Cálculo de error y reporte estadístico (estándar NSSDA)</h1>
+<p>Esta sección se basa en los lineamientos establecidos en el estándar NSSDA <span class="citation" data-cites="fgdc1998">(<a href="#ref-fgdc1998" role="doc-biblioref">Federal Geographic Data Committee 1998</a>)</span>. El estándar requiere consolidar los desplazamientos calculados en ArcGIS Pro (<span class="math inline">\(d_i\)</span>) para derivar el Error Cuadrático Medio (RMSE) mediante la siguiente expresión matemática:</p>
+<p><span class="math display">\[RMSE = \sqrt{\frac{\sum_{i=1}^{n} d_i^2}{n}}\]</span></p>
+<p>Donde <span class="math inline">\(d_i\)</span> representa la distancia métrica obtenida (campo <code>NEAR_DIST</code>), y <span class="math inline">\(n\)</span> corresponde al tamaño de la muestra de puntos evaluados.</p>
+<section id="estimación-de-la-exactitud-horizontal" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="estimación-de-la-exactitud-horizontal"><span class="header-section-number">7.1</span> Estimación de la exactitud horizontal</h2>
+<p>A partir del valor RMSE, se debe estimar la exactitud horizontal al nivel de confianza del 95% (<span class="math inline">\(Accuracy_r\)</span>). El estándar NSSDA define la siguiente relación matemática:</p>
+<p><span class="math display">\[Accuracy_r = 1.7308 \times RMSE\]</span></p>
+</section>
+<section id="resultados-de-exactitud-absoluta-vértice-gps-001-dodf" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="resultados-de-exactitud-absoluta-vértice-gps-001-dodf"><span class="header-section-number">7.2</span> Resultados de Exactitud Absoluta (Vértice GPS-001 DODF)</h2>
+<p>Dado que la evaluación estática se fundamenta en la observación de un único vértice de control (<span class="math inline">\(n=1\)</span>), el desplazamiento radial (<span class="math inline">\(d_i\)</span>) obtenido mediante la herramienta de proximidad corresponde analíticamente al Error Cuadrático Medio (RMSE) para cada equipo.</p>
+<p>A partir de este valor, se aplicó la constante del estándar NSSDA (1.7308) para estimar la exactitud posicional horizontal al 95% de confianza. Los resultados consolidados se presentan en la <a href="#tbl-error-absoluto" class="quarto-xref">Tabla&nbsp;1</a>.</p>
+<div id="tbl-error-absoluto" class="quarto-float anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-error-absoluto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;1: Cuantificación del error absoluto estático frente al vértice oficial MAGNA-ECO CTM-12.
+</figcaption>
+<div aria-describedby="tbl-error-absoluto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Equipo Evaluado</th>
+<th style="text-align: center;">Desplazamiento Radial (<span class="math inline">\(d_i\)</span>) [m]</th>
+<th style="text-align: center;">RMSE [m]</th>
+<th style="text-align: center;">Exactitud NSSDA 95% (<span class="math inline">\(Accuracy_r\)</span>) [m]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>AllyNav R26 (Ajustado)</strong></td>
+<td style="text-align: center;">0.050</td>
+<td style="text-align: center;">0.050</td>
+<td style="text-align: center;"><strong>0.087</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Trimble Catalyst DA2</strong></td>
+<td style="text-align: center;">1.121</td>
+<td style="text-align: center;">1.121</td>
+<td style="text-align: center;"><strong>1.940</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Garmin GPSMAP 64s</strong></td>
+<td style="text-align: center;">3.173</td>
+<td style="text-align: center;">3.173</td>
+<td style="text-align: center;"><strong>5.492</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Celular (SW Maps)</strong></td>
+<td style="text-align: center;">4.535</td>
+<td style="text-align: center;">4.535</td>
+<td style="text-align: center;"><strong>7.850</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Análisis de los resultados estáticos</strong></p>
+<p>Los cálculos evidencian la esperada degradación geométrica al transitar entre diferentes arquitecturas de receptores:</p>
+<ul>
+<li><p>El <strong>AllyNav R26</strong>, tras aplicarse el vector de traslación base-rover (postproceso), alcanza una exactitud con un error radial de apenas ~5 centímetros, validando la metodología de ajuste implementada.</p></li>
+<li><p>El <strong>Trimble Catalyst DA2</strong>, operando con corrección RTX autónoma (sin enlace a base RTK local), arroja un error cercano a 1.1 metros. Este valor es coherente con los límites teóricos del servicio de corrección satelital en entornos con posible obstrucción o tiempos cortos de convergencia.</p></li>
+<li><p>Los equipos de navegación (<strong>Garmin</strong>) y consumo masivo (<strong>Celular-SW Maps</strong>) presentan errores radales superiores a los 3 y 4.5 metros respectivamente, lo cual es característico del posicionamiento de punto aislado (SPP) sin correcciones diferenciales.</p></li>
+</ul>
+</section>
+<section id="resultados-de-exactitud-relativa-trayectoria-cinemática" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="resultados-de-exactitud-relativa-trayectoria-cinemática"><span class="header-section-number">7.3</span> Resultados de Exactitud Relativa (Trayectoria Cinemática)</h2>
+<p>Para evaluar la desviación espacial de los levantamientos cinemáticos, se procesaron las distancias ortogonales (<span class="math inline">\(d_i\)</span>) desde los vértices de cada equipo hacia la polilínea topológica de referencia (generada a partir del receptor Trimble Catalyst DA2).</p>
+<p>Aplicando la formulación del estándar NSSDA, se calcularon los cuadrados de los desplazamientos, obteniendo el Error Cuadrático Medio (RMSE) y la exactitud horizontal estimada al 95% de confianza (<span class="math inline">\(Accuracy_r = 1.7308 \times RMSE\)</span>). Los resultados consolidados se presentan en la <a href="#tbl-error-relativo" class="quarto-xref">Tabla&nbsp;2</a>.</p>
+<div id="tbl-error-relativo" class="quarto-float anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-error-relativo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;2: Cuantificación del error cinemático relativo frente a la trayectoria base del equipo Trimble Catalyst DA2.
+</figcaption>
+<div aria-describedby="tbl-error-relativo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Equipo Evaluado</th>
+<th style="text-align: center;">Muestra (<span class="math inline">\(n\)</span>)</th>
+<th style="text-align: center;">Sumatoria <span class="math inline">\(d_i^2\)</span></th>
+<th style="text-align: center;">RMSE [m]</th>
+<th style="text-align: center;">Exactitud NSSDA 95% (<span class="math inline">\(Accuracy_r\)</span>) [m]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Garmin GPSMAP 64s</strong></td>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">117.53</td>
+<td style="text-align: center;"><strong>2.311</strong></td>
+<td style="text-align: center;"><strong>4.000</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Celular (SW Maps)</strong></td>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">162.44</td>
+<td style="text-align: center;"><strong>2.717</strong></td>
+<td style="text-align: center;"><strong>4.703</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>AllyNav R26 (Rover)</strong></td>
+<td style="text-align: center;">69</td>
+<td style="text-align: center;">1806.70</td>
+<td style="text-align: center;"><strong>5.117</strong></td>
+<td style="text-align: center;"><strong>8.856</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Análisis del desplazamiento cinemático:</strong></p>
+<ul>
+<li><p>Los receptores de consumo masivo (<strong>Garmin</strong> y <strong>Celular</strong>) mostraron un comportamiento cinemático altamente congruente entre sí, con errores RMSE de 2.3 m y 2.7 m respectivamente. Esta métrica refleja la precisión autónoma estándar (Single Point Positioning - SPP) en movimiento, donde el filtro de Kalman de los dispositivos suaviza la trayectoria pero mantiene un desfase constante frente a la realidad métrica.</p></li>
+<li><p>El caso del equipo <strong>AllyNav R26</strong> arroja un RMSE general de 5.117 m, el cual está matemáticamente sesgado por una diferencia en la extensión de la captura en campo. Un análisis detallado revela que el AllyNav registró vértices adicionales (puntos 17 al 23) extendiéndose hacia el norte de la vía, superando la longitud total de la línea base capturada por el Trimble. Consecuentemente, el algoritmo de proximidad midió la distancia desde estos puntos adicionales hasta el nodo final de la referencia, generando falsos errores de hasta 20.2 m (efecto de borde). Excluyendo este tramo no traslapado, las distancias ortogonales del AllyNav demuestran una precisión sub-métrica, coherente con su arquitectura.</p></li>
+</ul>
+</section>
+</section>
+<section id="conclusiones-analíticas" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Conclusiones Analíticas</h1>
+<p>A partir de la experimentación en campo y el rigor métrico evaluado mediante herramientas SIG, se concluye lo siguiente:</p>
+<ol type="1">
+<li><p><strong>Sobre la Exactitud Absoluta Estática:</strong> El postproceso de vectores de traslación base-rover es mandatorio en levantamientos de alta precisión. Al aplicar el diferencial respecto a la Red MAGNA-ECO, el equipo AllyNav logró una exactitud radial absoluta de ~5 cm. Por su parte, la corrección RTX del Trimble Catalyst comprobó su eficacia operativa arrojando un error cercano a 1.1 m, superando ampliamente a los equipos de consumo (Garmin y Celular), los cuales presentaron derivas posicionales superiores a los 3 y 4.5 metros.</p></li>
+<li><p><strong>Sobre el Control Geométrico Relativo (Efectos de Borde):</strong> La evaluación cinemática demostró que al comparar trayectorias asimétricas, el análisis espacial debe restringirse estrictamente al área de traslape efectivo. La discrepancia métrica observada en el AllyNav R26 no obedece a una pérdida de solución, sino a una mayor extensión longitudinal del levantamiento frente a la geometría de referencia (Trimble). Esto resalta la importancia de depurar topológicamente los conjuntos de datos en ArcGIS Pro antes de aplicar la estadística del estándar NSSDA, para evitar que los sobrantes de línea inflen artificialmente el RMSE.</p></li>
+<li><p><strong>Validación del Flujo de Trabajo en ArcGIS Pro:</strong> La estructuración del análisis mediante herramientas nativas (<em>Project</em>, <em>Near</em> y <em>Points to Line</em>) garantizó la topología estricta requerida. Evitar el uso de coordenadas planas calculadas “al vuelo” por aplicaciones móviles y forzar la proyección CTM-12 desde el elipsoide WGS 84 minimizó la propagación de errores cartográficos durante la cuantificación del error posicional de los equipos SPP (Garmin y Celular - SW Maps).</p></li>
+<li><p><strong>Relevancia de la Exactitud Posicional en Aplicaciones Geomáticas:</strong> La cuantificación del error posicional es esencial para determinar la idoneidad de los datos GNSS en aplicaciones específicas, como levantamientos topográficos, monitoreo ambiental o integración en SIG. La degradación geométrica observada al transitar desde equipos GNSS hacia dispositivos de consumo masivo subraya la necesidad de seleccionar tecnologías adecuadas según los requerimientos de precisión del proyecto.</p></li>
+</ol>
+</section>
+<section id="referencias-bibliográficas" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Referencias Bibliográficas</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-canon2026" class="csl-entry" role="listitem">
+Cañón, Elkin Darío. 2026. <span>«Red Geodésica Universidad Nacional de Colombia - Sede Bogotá»</span>. 2026. <a href="https://elkincanon.com.co/red-magna-eco-pasiva-unal">https://elkincanon.com.co/red-magna-eco-pasiva-unal</a>.
+</div>
+<div id="ref-fgdc1998" class="csl-entry" role="listitem">
+Federal Geographic Data Committee. 1998. <span>«Geospatial Positioning Accuracy Standards Part 3: National Standard for Spatial Data Accuracy»</span>. Reston, VA: FGDC. <a href="https://www.fgdc.gov/standards/projects/accuracy/part3/chapter3">https://www.fgdc.gov/standards/projects/accuracy/part3/chapter3</a>.
+</div>
+<div id="ref-igac2018" class="csl-entry" role="listitem">
+Instituto Geográfico Agustín Codazzi. 2018. <em>Resolución 715 de 2018: Por la cual se adopta el marco de referencia geocéntrico nacional MAGNA-SIRGAS</em>. Bogotá, Colombia: IGAC.
+</div>
+<div id="ref-igac2020" class="csl-entry" role="listitem">
+———. 2020. <em>Resolución 471 de 2020: Por la cual se establecen las especificaciones técnicas mínimas que deben tener los productos cartográficos básicos oficiales en Colombia</em>. Bogotá, Colombia: IGAC.
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiado");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiado");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
